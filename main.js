@@ -19,7 +19,9 @@ $(document).ready(function(){
         $(atualizaTabela());
 
         $('tbody').on('click', 'td', function(){
-            $(this).css('text-decoration', 'line-through');
+            let index = $(this).parent().index();
+            tarefas[index].concluida = !tarefas[index].concluida;
+            atualizaTabela();
         });
 
 
@@ -31,17 +33,12 @@ $(document).ready(function(){
 })
 function adicionaLinha(){
     const inputNomeDaTarefa = document.getElementById('nova-tarefa');
+    const nome = inputNomeDaTarefa.value;
 
-    if(tarefas.includes(inputNomeDaTarefa.value)){
-        alert(`a tarefa: ${inputNomeDaTarefa.value} ja foi inserido`);
+    if(tarefas.find(tarefa => tarefa.texto ===nome)){
+        alert(`a tarefa: ${nome} ja foi inserido`);
     }else{
-        tarefas.push(inputNomeDaTarefa.value);
-
-        let linha = '<tr>'
-        linha += `<td>${inputNomeDaTarefa.value}</td>`;
-        linha += '</tr>';
-
-    linhas += linha
+        tarefas.push({texto: nome, concluida: false});
     }
 
     inputNomeDaTarefa.value = '';
@@ -50,7 +47,21 @@ function adicionaLinha(){
 
 function atualizaTabela(){
     const corpoTabela = document.querySelector('tbody');
-    corpoTabela.innerHTML = linhas;
+    corpoTabela.innerHTML ='';
+    tarefas.forEach(function(tarefa){
+        let tr = document.createElement('tr');
+        let td = document.createElement('td');
+        td.textContent = tarefa.texto;
+
+        if (tarefa.concluida){
+            td.style.textDecoration = 'line-through';
+        }else{
+            td.style.textDecoration = 'none';
+        }
+
+        tr.appendChild(td);
+        corpoTabela.appendChild(tr);
+    });
 }
 
 
